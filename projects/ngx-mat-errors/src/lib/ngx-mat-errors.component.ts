@@ -3,6 +3,7 @@ import {
   ChangeDetectionStrategy,
   Component,
   InjectionToken,
+  TemplateRef,
   ViewEncapsulation,
   computed,
   contentChildren,
@@ -102,12 +103,14 @@ export class NgxMatErrors {
           $implicit: errors[errorOrErrorDef.ngxMatErrorDefFor()],
         };
       }
-      const message = messages[errorOrErrorDef];
+      let message = messages[errorOrErrorDef];
+      if (typeof message === 'function') {
+        message = message(errors[errorOrErrorDef]);
+      } else if (message instanceof TemplateRef) {
+        return { template: message, $implicit: errors[errorOrErrorDef] };
+      }
       return {
-        $implicit:
-          typeof message === 'function'
-            ? message(errors[errorOrErrorDef])
-            : message,
+        $implicit: message,
       };
     },
     {

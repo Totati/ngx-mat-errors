@@ -176,6 +176,66 @@ export const NGX_MAT_ERROR_DEFAULT_CONFIG: FactoryProvider = {
 };
 ```
 
+#### Templates as Default Messages
+
+An error message can also be a `TemplateRef`. It is rendered with the error object as its context (`let error`), so default messages can contain markup, not only text.
+
+The easiest way to create these templates is `injectErrorMessageTemplates`. Write the templates with `*ngxMatErrorDef` in a component. The function creates the component and returns the templates in its view, including its child components, keyed by the error they are for. The templates are collected once, when the component is created.
+
+```typescript
+import { Component, LOCALE_ID, inject, type FactoryProvider } from '@angular/core';
+import {
+  errorMessagesEnFactory,
+  injectErrorMessageTemplates,
+  NGX_MAT_ERROR_DEFAULT_OPTIONS,
+  NgxMatErrorDef,
+} from 'ngx-mat-errors';
+
+@Component({
+  template: `
+    <ng-container *ngxMatErrorDef="let error; for: 'minlength'">
+      The minimum length is <strong>{{ error.requiredLength }}</strong> characters
+    </ng-container>
+  `,
+  imports: [NgxMatErrorDef],
+})
+class ErrorTemplates {}
+
+export const NGX_MAT_ERROR_DEFAULT_CONFIG: FactoryProvider = {
+  provide: NGX_MAT_ERROR_DEFAULT_OPTIONS,
+  useFactory: () => ({
+    ...errorMessagesEnFactory(inject(LOCALE_ID)),
+    ...injectErrorMessageTemplates(ErrorTemplates),
+  }),
+};
+```
+
+`injectErrorMessageTemplates` must be called in an injection context, such as a provider factory. The created component is destroyed together with the injector it was called from.
+
+Templates provided this way are matched by error key only. `withControl` is ignored, and if two templates are for the same error, the last one wins.
+
+#### Providing Messages Locally
+
+`NGX_MAT_ERROR_DEFAULT_OPTIONS` doesn't have to be global. Provide it in a component or directive, and every `ngx-mat-errors` inside it uses those messages, while the rest of the app keeps the global ones. In this case, the component created by `injectErrorMessageTemplates` is destroyed together with the component or directive that provides the messages, and its templates can inject anything provided there or by its ancestors (for example a locally provided translation service used by a pipe).
+
+```typescript
+@Directive({
+  selector: '[appCustomErrors]',
+  providers: [NGX_MAT_ERROR_DEFAULT_CONFIG],
+})
+export class CustomErrors {}
+```
+
+```html
+<div appCustomErrors>
+  <mat-form-field>
+    <mat-label>Label</mat-label>
+    <input type="text" matInput [formControl]="control" />
+    <mat-error ngx-mat-errors></mat-error>
+  </mat-form-field>
+</div>
+```
+
 ### \*ngxMatErrorDef
 
 You can customize your error messages even more with the `*ngxMatErrorDef` directive.

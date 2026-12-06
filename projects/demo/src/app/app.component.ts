@@ -14,6 +14,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDatepickerModule } from '@angular/material/datepicker';
@@ -29,6 +30,8 @@ import {
 } from 'ngx-mat-errors';
 import { delay, of } from 'rxjs';
 import { AsyncMinLengthValidator } from './async-min-length-validator.directive';
+import { CustomTemplateDirective } from './custom-template.directive';
+import { LANGUAGE } from './language';
 
 @Component({
   selector: 'body',
@@ -44,6 +47,7 @@ import { AsyncMinLengthValidator } from './async-min-length-validator.directive'
     NgxMatErrorDef,
     MatCardModule,
     MatButtonModule,
+    MatButtonToggleModule,
     MatRadioModule,
     MatToolbarModule,
     ReactiveFormsModule,
@@ -53,9 +57,11 @@ import { AsyncMinLengthValidator } from './async-min-length-validator.directive'
     MatNativeDateModule,
     MatTimepickerModule,
     NgxMatErrorsForDateRangePicker,
+    CustomTemplateDirective,
   ],
 })
 export class AppComponent {
+  readonly language = LANGUAGE;
   readonly control1 = new FormControl<string>('', [
     Validators.required,
     Validators.pattern('[0-9]{0,2}'),
@@ -69,6 +75,10 @@ export class AppComponent {
       (control) => of(Validators.minLength(3)(control)).pipe(delay(250)),
     ],
   });
+  readonly control4 = new FormControl<string>('', [
+    Validators.required,
+    Validators.minLength(3),
+  ]);
   readonly time = new FormControl<Date | null>(new Date('2024-11-22 12:30'));
 
   readonly dateRange = new FormGroup({
@@ -84,6 +94,7 @@ export class AppComponent {
   value4: Date | null = null;
   value5: Date | null = null;
   value6: Date | null = null;
+  value7: string | null = null;
 
   readonly outerErrorControl = new FormControl<string | null>(null);
   getControl(
