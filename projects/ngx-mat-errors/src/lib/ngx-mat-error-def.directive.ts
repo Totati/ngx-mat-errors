@@ -11,6 +11,7 @@ import {
   ControlContainer,
   type AbstractControlDirective,
 } from '@angular/forms';
+import { NGX_MAT_ERROR_DEF_REGISTRY } from './ngx-mat-error-def-registry';
 
 export interface INgxMatErrorDef {
   ngxMatErrorDefFor: Signal<string>;
@@ -27,7 +28,6 @@ export interface INgxMatErrorDef {
 export const NGX_MAT_ERROR_DEF = new InjectionToken<INgxMatErrorDef>(
   'NGX_MAT_ERROR_DEF',
 );
-
 @Directive({
   selector: '[ngxMatErrorDef]',
   standalone: true,
@@ -57,6 +57,10 @@ export class NgxMatErrorDef implements INgxMatErrorDef {
     optional: true,
     skipSelf: true,
   });
+
+  constructor() {
+    inject(NGX_MAT_ERROR_DEF_REGISTRY, { optional: true })?.register(this);
+  }
 
   public get control(): AbstractControl | undefined {
     const input = this.ngxMatErrorDefWithControl();

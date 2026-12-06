@@ -31,7 +31,7 @@ export type NgxMatErrorControls =
 export type ErrorTransform = (error: any) => string;
 
 export interface ErrorMessages {
-  [key: string]: string | ErrorTransform;
+  [key: string]: string | ErrorTransform | TemplateRef<any>;
 }
 
 /**

@@ -13,7 +13,9 @@ import { MatErrorHarness } from '@angular/material/form-field/testing';
 import { MatInputModule } from '@angular/material/input';
 import { MatInputHarness } from '@angular/material/input/testing';
 import {
+  injectErrorMessageTemplates,
   NGX_MAT_ERROR_DEFAULT_OPTIONS,
+  NgxMatErrorDef,
   NgxMatErrorsModule,
   type ErrorMessages,
 } from 'ngx-mat-errors';
@@ -483,6 +485,83 @@ describe('NgxMatErrors', () => {
       });
       await fixture.whenStable();
       expect(await matError.getText()).toBe('minlength2');
+    });
+  });
+
+  describe('with TemplateRef messages', () => {
+    @Component({
+      template: `
+        <ng-template ngxMatErrorDef let-error ngxMatErrorDefFor="minlength">
+          <span class="template-message"
+            >min {{ error.requiredLength }}, got {{ error.actualLength }}</span
+          >
+        </ng-template>
+      `,
+      imports: [NgxMatErrorDef],
+    })
+    class ErrorTemplates {}
+
+    const templateProviders: Provider[] = [
+      {
+        provide: NGX_MAT_ERROR_DEFAULT_OPTIONS,
+        useFactory: () => ({
+          required: 'required',
+          email: 'email',
+          ...injectErrorMessageTemplates(ErrorTemplates),
+        }),
+      },
+    ];
+
+    @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      imports: [...defaultImports],
+      providers: [...templateProviders],
+      template: `<mat-error [ngx-mat-errors]="control"></mat-error>`,
+    })
+    class NgxMatErrorWithTemplateMessages {
+      control = createControl('12');
+    }
+
+    it('should render the template with the error as context', async () => {
+      const fixture = TestBed.createComponent(NgxMatErrorWithTemplateMessages);
+      await fixture.whenStable();
+      loader = TestbedHarnessEnvironment.loader(fixture);
+
+      const matError = await loader.getHarness(MatErrorHarness);
+      expect(await matError.getText()).toBe('min 3, got 2');
+      expect(
+        fixture.nativeElement.querySelector('.template-message'),
+      ).not.toBeNull();
+    });
+
+    it('should update the template when the error changes', async () => {
+      const fixture = TestBed.createComponent(NgxMatErrorWithTemplateMessages);
+      await fixture.whenStable();
+      loader = TestbedHarnessEnvironment.loader(fixture);
+      const matError = await loader.getHarness(MatErrorHarness);
+
+      fixture.componentInstance.control.setValue('1');
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('min 3, got 1');
+    });
+
+    it('should switch between template and string messages', async () => {
+      const fixture = TestBed.createComponent(NgxMatErrorWithTemplateMessages);
+      await fixture.whenStable();
+      loader = TestbedHarnessEnvironment.loader(fixture);
+      const matError = await loader.getHarness(MatErrorHarness);
+      const control = fixture.componentInstance.control;
+
+      control.setErrors({ required: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('required');
+      expect(
+        fixture.nativeElement.querySelector('.template-message'),
+      ).toBeNull();
+
+      control.setValue('ab');
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('min 3, got 2');
     });
   });
 });
