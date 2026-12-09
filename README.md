@@ -251,6 +251,23 @@ You can customize your error messages even more with the `*ngxMatErrorDef` direc
 </mat-form-field>
 ```
 
+#### Multiple Errors in One Definition
+
+One `*ngxMatErrorDef` can handle several errors: pass an array of error keys to `for`. The order of the keys sets the priority: if the control has more than one of them, the first listed key is shown. The matched key is available in the template as `key`.
+
+```html
+<mat-error ngx-mat-errors>
+  <ng-container *ngxMatErrorDef="let error; for: ['minlength', 'maxlength']; let key = key">
+    The length must be {{ key === 'minlength' ? 'at least' : 'at most' }} {{ error.requiredLength }} characters.
+  </ng-container>
+</mat-error>
+```
+
+With `injectErrorMessageTemplates`, a definition with multiple keys is registered under each of its keys. `key` is passed to templates used as default messages too.
+
+> [!WARNING]
+> **Breaking change in 23.0.0:** the template context of `*ngxMatErrorDef` is typed as `NgxMatErrorDefContext`, which only provides `$implicit` and `key`. Other context variables are deprecated: they are always `undefined`, and from 23.0.0 declaring them (e.g. `let control = control`) will be a compile error with `strictTemplates`.
+
 When used with multiple controls, you can specify the control for which the error message is intended.
 
 ```html

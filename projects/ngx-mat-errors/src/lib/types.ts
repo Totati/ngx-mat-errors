@@ -10,10 +10,12 @@ export type ErrorTemplate =
   | {
       template: TemplateRef<any>;
       $implicit: ValidationErrors;
+      key?: string;
     }
   | {
       template: undefined;
       $implicit: string;
+      key?: string;
     }
   | undefined;
 

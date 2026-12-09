@@ -408,6 +408,202 @@ describe('NgxMatErrors', () => {
     });
   });
 
+  describe('with multi-key ngxMatErrorDef', () => {
+    @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      imports: [...defaultImports],
+      providers: [...defaultProviders],
+      template: `
+        <mat-error [ngx-mat-errors]="control">
+          <span
+            *ngxMatErrorDef="
+              let error;
+              for: ['required', 'requiredTrue', 'pattern'];
+              let key = key
+            "
+            >def {{ key }}</span
+          >
+        </mat-error>
+      `,
+    })
+    class NgxMatErrorsWithMultiKeyDef {
+      control = new FormControl('');
+    }
+
+    let fixture: ComponentFixture<NgxMatErrorsWithMultiKeyDef>;
+    let control: FormControl;
+    beforeEach(async () => {
+      fixture = TestBed.createComponent(NgxMatErrorsWithMultiKeyDef);
+      control = fixture.componentInstance.control;
+      await fixture.whenStable();
+      loader = TestbedHarnessEnvironment.loader(fixture);
+    });
+
+    it('should render the def for any of its keys', async () => {
+      const matError = await loader.getHarness(MatErrorHarness);
+
+      control.setErrors({
+        pattern: { requiredPattern: '^a$', actualValue: 'b' },
+      });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('def pattern');
+
+      control.setErrors({ required: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('def required');
+    });
+
+    it('should prioritize the keys in the order they are listed', async () => {
+      const matError = await loader.getHarness(MatErrorHarness);
+
+      control.setErrors({
+        pattern: { requiredPattern: '^a$', actualValue: 'b' },
+        requiredTrue: true,
+      });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('def requiredTrue');
+    });
+
+    it('should update when only the matched key changes', async () => {
+      const matError = await loader.getHarness(MatErrorHarness);
+
+      control.setErrors({ required: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('def required');
+
+      control.setErrors({ requiredTrue: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('def requiredTrue');
+    });
+
+    it('should fall back to the default messages for other keys', async () => {
+      const matError = await loader.getHarness(MatErrorHarness);
+
+      control.setErrors({ email: true, required: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('def required');
+
+      control.setErrors({ email: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('email');
+    });
+
+    @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      imports: [...defaultImports],
+      providers: [...defaultProviders],
+      template: `
+        <mat-error [ngx-mat-errors]="control">
+          <span *ngxMatErrorDef="let error; for: ['toString', 'constructor']"
+            >inherited</span
+          >
+        </mat-error>
+      `,
+    })
+    class NgxMatErrorsWithInheritedKeyDef {
+      control = new FormControl('');
+    }
+
+    it('should not match keys inherited by the errors object', async () => {
+      const fixture = TestBed.createComponent(NgxMatErrorsWithInheritedKeyDef);
+      await fixture.whenStable();
+      loader = TestbedHarnessEnvironment.loader(fixture);
+      const matError = await loader.getHarness(MatErrorHarness);
+
+      fixture.componentInstance.control.setErrors({ required: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('required');
+    });
+
+    @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      imports: [...defaultImports],
+      providers: [...defaultProviders],
+      template: `
+        <mat-error [ngx-mat-errors]="[control1, control2]">
+          <span
+            *ngxMatErrorDef="
+              let error;
+              for: ['required', 'email'];
+              withControl: control2;
+              let key = key
+            "
+            >def {{ key }}</span
+          >
+        </mat-error>
+      `,
+    })
+    class NgxMatErrorsWithMultiKeyDefWithControl {
+      control1 = new FormControl('');
+      control2 = new FormControl('');
+    }
+
+    it('should only match the control given by withControl', async () => {
+      const fixture = TestBed.createComponent(
+        NgxMatErrorsWithMultiKeyDefWithControl,
+      );
+      await fixture.whenStable();
+      loader = TestbedHarnessEnvironment.loader(fixture);
+      const matError = await loader.getHarness(MatErrorHarness);
+      const { control1, control2 } = fixture.componentInstance;
+
+      control1.setErrors({ required: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('required');
+
+      control1.setErrors(null);
+      control2.setErrors({ email: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('def email');
+    });
+
+    @Component({
+      template: `
+        <ng-template
+          ngxMatErrorDef
+          let-key="key"
+          [ngxMatErrorDefFor]="['required', 'email']"
+          >template {{ key }}</ng-template
+        >
+      `,
+      imports: [NgxMatErrorDef],
+    })
+    class MultiKeyErrorTemplates {}
+
+    @Component({
+      changeDetection: ChangeDetectionStrategy.OnPush,
+      imports: [...defaultImports],
+      providers: [
+        {
+          provide: NGX_MAT_ERROR_DEFAULT_OPTIONS,
+          useFactory: () => injectErrorMessageTemplates(MultiKeyErrorTemplates),
+        },
+      ],
+      template: `<mat-error [ngx-mat-errors]="control"></mat-error>`,
+    })
+    class NgxMatErrorWithMultiKeyTemplateMessages {
+      control = new FormControl('');
+    }
+
+    it('should pass the key to TemplateRef messages', async () => {
+      const fixture = TestBed.createComponent(
+        NgxMatErrorWithMultiKeyTemplateMessages,
+      );
+      await fixture.whenStable();
+      loader = TestbedHarnessEnvironment.loader(fixture);
+      const matError = await loader.getHarness(MatErrorHarness);
+      const control = fixture.componentInstance.control;
+
+      control.setErrors({ email: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('template email');
+
+      control.setErrors({ required: true });
+      await fixture.whenStable();
+      expect(await matError.getText()).toBe('template required');
+    });
+  });
+
   describe('with async validator', () => {
     @Component({
       changeDetection: ChangeDetectionStrategy.OnPush,
