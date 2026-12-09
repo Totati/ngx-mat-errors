@@ -10,7 +10,7 @@ export function distinctUntilErrorChanged<P extends ErrorTemplate>(
   if (!prev || !curr) {
     return false;
   }
-  if (prev.template !== curr.template) {
+  if (prev.template !== curr.template || prev.key !== curr.key) {
     return false;
   }
   return prev.$implicit === curr.$implicit;

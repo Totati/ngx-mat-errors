@@ -44,13 +44,14 @@
         </mat-error>
         <mat-hint>Only digits are allowed, up to 2 digits.</mat-hint>
       </mat-form-field>
-      <p>Custom min and max error messages</p>
+      <p>Custom min and max error messages, sharing one <code>ngxMatErrorDef</code></p>
       <mat-form-field appearance="outline">
         <mat-label>Input 2</mat-label>
         <input type="number" matInput [formControl]="control2" autocomplete="off" />
         <mat-error ngx-mat-errors>
-          <ng-container *ngxMatErrorDef="let error; for: 'max'">
-            Maximum value is {{ error.max }}. Error: {{ error | json }}
+          <ng-container *ngxMatErrorDef="let error; for: ['min', 'max']; let key = key">
+            {{ key === 'min' ? 'Minimum' : 'Maximum' }} value is {{ error[key] }}.
+            Error: {{ error | json }}, Key: {{ key }}
           </ng-container>
         </mat-error>
         <mat-hint>Min value is 10, max is 20</mat-hint>
@@ -126,13 +127,14 @@
         </mat-error>
         <mat-hint>Only digits are allowed, up to 2 digits.</mat-hint>
       </mat-form-field>
-      <p>Custom min and max error messages</p>
+      <p>Custom min and max error messages, sharing one <code>ngxMatErrorDef</code></p>
       <mat-form-field appearance="outline">
         <mat-label>Input 2</mat-label>
         <input type="number" matInput #input4="ngModel" min="10" max="20" [(ngModel)]="value2" autocomplete="off" />
         <mat-error ngx-mat-errors>
-          <ng-container *ngxMatErrorDef="let error; for: 'max'">
-            Maximum value is {{ error.max }}. Error: {{ error | json }}
+          <ng-container *ngxMatErrorDef="let error; for: ['min', 'max']; let key = key">
+            {{ key === 'min' ? 'Minimum' : 'Maximum' }} value is {{ error[key] }}.
+            Error: {{ error | json }}, Key: {{ key }}
           </ng-container>
         </mat-error>
         <mat-hint>Min value is 10, max is 20</mat-hint>

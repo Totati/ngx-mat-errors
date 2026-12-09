@@ -88,30 +88,26 @@ export class NgxMatErrors {
       if (!controlWithError) {
         return;
       }
-      const errors = controlWithError.errors!,
-        errorOrErrorDef = findErrorForControl(
-          controlWithError,
-          messages,
-          customErrorMessages,
-        );
-      if (!errorOrErrorDef) {
+      const match = findErrorForControl(
+        controlWithError,
+        messages,
+        customErrorMessages,
+      );
+      if (!match) {
         return;
       }
-      if (typeof errorOrErrorDef === 'object') {
-        return {
-          template: errorOrErrorDef.template,
-          $implicit: errors[errorOrErrorDef.ngxMatErrorDefFor()],
-        };
+      const { key, def } = match,
+        error = controlWithError.errors![key];
+      if (def) {
+        return { template: def.template, $implicit: error, key };
       }
-      let message = messages[errorOrErrorDef];
+      let message = messages[key];
       if (typeof message === 'function') {
-        message = message(errors[errorOrErrorDef]);
+        message = message(error);
       } else if (message instanceof TemplateRef) {
-        return { template: message, $implicit: errors[errorOrErrorDef] };
+        return { template: message, $implicit: error, key };
       }
-      return {
-        $implicit: message,
-      };
+      return { template: undefined, $implicit: message, key };
     },
     {
       equal: distinctUntilErrorChanged,

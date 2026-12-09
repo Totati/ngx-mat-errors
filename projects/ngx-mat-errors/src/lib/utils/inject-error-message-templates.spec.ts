@@ -106,6 +106,18 @@ class ChildTemplatesComponent {}
 })
 class ParentTemplatesComponent {}
 
+@Component({
+  template: `
+    <ng-template
+      ngxMatErrorDef
+      [ngxMatErrorDefFor]="['required', 'requiredTrue']"
+      >required</ng-template
+    >
+  `,
+  imports: [NgxMatErrorDef],
+})
+class MultiKeyTemplatesComponent {}
+
 describe('injectErrorMessageTemplates', () => {
   let injector: EnvironmentInjector;
 
@@ -136,6 +148,16 @@ describe('injectErrorMessageTemplates', () => {
     expect(messages['required']).toBeInstanceOf(TemplateRef);
     expect(messages['minlength']).toBeInstanceOf(TemplateRef);
     expect(messages['required']).not.toBe(messages['minlength']);
+  });
+
+  it('should map a NgxMatErrorDef with multiple keys to each of its keys', () => {
+    const messages = runInInjectionContext(injector, () =>
+      injectErrorMessageTemplates(MultiKeyTemplatesComponent),
+    );
+
+    expect(Object.keys(messages)).toEqual(['required', 'requiredTrue']);
+    expect(messages['required']).toBeInstanceOf(TemplateRef);
+    expect(messages['required']).toBe(messages['requiredTrue']);
   });
 
   it('should return an empty object when the component has no templates', () => {

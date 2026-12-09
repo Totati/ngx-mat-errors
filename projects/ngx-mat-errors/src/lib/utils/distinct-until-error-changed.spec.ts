@@ -6,10 +6,12 @@ describe('distinctUntilErrorChanged', () => {
   const minError = {
     $implicit: 'min error',
     template: undefined,
+    key: 'min',
   } as ErrorTemplate;
   const maxError = {
     $implicit: 'max error',
     template: undefined,
+    key: 'max',
   } as ErrorTemplate;
   const minErrorTemplate = {
     $implicit: {
@@ -17,6 +19,7 @@ describe('distinctUntilErrorChanged', () => {
       min: 3,
     } satisfies MinError,
     template: {} as TemplateRef<any>,
+    key: 'min',
   } as ErrorTemplate;
   const maxErrorTemplate = {
     $implicit: {
@@ -24,6 +27,7 @@ describe('distinctUntilErrorChanged', () => {
       max: 2,
     } satisfies MaxError,
     template: {} as TemplateRef<any>,
+    key: 'max',
   } as ErrorTemplate;
 
   it('should return true if the value is the same', () => {
@@ -51,5 +55,15 @@ describe('distinctUntilErrorChanged', () => {
       distinctUntilErrorChanged(maxErrorTemplate, minErrorTemplate)
     ).toBeFalse();
     expect(distinctUntilErrorChanged(minErrorTemplate, minError)).toBeFalse();
+  });
+
+  it('should return false if only the key changes', () => {
+    const template = {} as TemplateRef<any>;
+    expect(
+      distinctUntilErrorChanged(
+        { template, $implicit: true as any, key: 'required' },
+        { template, $implicit: true as any, key: 'requiredTrue' },
+      ),
+    ).toBeFalse();
   });
 });
